@@ -1,0 +1,50 @@
+{
+  "version": "colab-unified-1.0",
+  "profile": "quick",
+  "datasets": [
+    "Facebook",
+    "Amazon"
+  ],
+  "sizes": [
+    50,
+    100
+  ],
+  "sample_seeds": [
+    42
+  ],
+  "algorithm_seeds": [
+    42,
+    43,
+    44
+  ],
+  "samplers": [
+    "BFS",
+    "DFS"
+  ],
+  "removal_rates": [
+    0,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "removal_seeds": [
+    101
+  ],
+  "resolutions": [
+    0.5,
+    1.0,
+    1.5
+  ],
+  "timing_repeats": 1,
+  "order_seed": 20261130,
+  "small_timeout_s": 5,
+  "scale_timeout_s": 30,
+  "gn_scale_timeout_s": 5,
+  "full_louvain_timeout_s": 120,
+  "full_spectral_timeout_s": 60,
+  "runtime": "Detection only; includes merge/search, excludes imports/load/evaluation",
+  "memory": "fresh spawn RSS sampled every 10ms; baseline after load; short peaks may be missed",
+  "spectral": "normalized Fiedler sign cut; abs(v)<=1e-12*max(1,maxabs(v)) goes to nonpositive group",
+  "disconnected": "GN unsupported_input; Spectral deterministic component balancing; preserve all nodes",
+  "quality": "Unweighted undirected standard modularity gamma=1; mean and volume-weighted conductance"
+}

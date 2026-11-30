@@ -1,0 +1,84 @@
+{
+  "protocol": {
+    "version": "colab-unified-1.0",
+    "profile": "quick",
+    "datasets": [
+      "Facebook",
+      "Amazon"
+    ],
+    "sizes": [
+      50,
+      100
+    ],
+    "sample_seeds": [
+      42
+    ],
+    "algorithm_seeds": [
+      42,
+      43,
+      44
+    ],
+    "samplers": [
+      "BFS",
+      "DFS"
+    ],
+    "removal_rates": [
+      0,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "removal_seeds": [
+      101
+    ],
+    "resolutions": [
+      0.5,
+      1.0,
+      1.5
+    ],
+    "timing_repeats": 1,
+    "order_seed": 20261130,
+    "small_timeout_s": 5,
+    "scale_timeout_s": 30,
+    "gn_scale_timeout_s": 5,
+    "full_louvain_timeout_s": 120,
+    "full_spectral_timeout_s": 60,
+    "runtime": "Detection only; includes merge/search, excludes imports/load/evaluation",
+    "memory": "fresh spawn RSS sampled every 10ms; baseline after load; short peaks may be missed",
+    "spectral": "normalized Fiedler sign cut; abs(v)<=1e-12*max(1,maxabs(v)) goes to nonpositive group",
+    "disconnected": "GN unsupported_input; Spectral deterministic component balancing; preserve all nodes",
+    "quality": "Unweighted undirected standard modularity gamma=1; mean and volume-weighted conductance"
+  },
+  "environment": {
+    "python": "3.11.0 (v3.11.0:deaf509e8f, Oct 24 2022, 14:43:23) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "processor": "arm",
+    "logical_cpu_count": 8,
+    "packages": {
+      "networkx": "3.4.2",
+      "numpy": "2.3.5",
+      "scipy": "1.17.1",
+      "pandas": "2.3.3",
+      "matplotlib": "3.11.1",
+      "scikit-learn": "1.9.0",
+      "psutil": "7.1.3",
+      "threadpoolctl": "3.6.0"
+    }
+  },
+  "core_sha256": "f915e7c36bfc87f5cfcdb116c8b2d5b8c9231bc07f1fd5c5189648f85ca0fa70",
+  "notebook_code_sha256": "adc840aa0b0ea36731131255dee69316f4fa92a2d4e23ef836c3d14bbe47c2ab",
+  "source_hashes": {
+    "Facebook": "125e84db872eeba443d270c70315c256b0af43a502fcfe51f50621166ad035d7",
+    "Amazon": "bb4b9fcf549c9174049e885e9a0a4057c9724846e7297c4a1ea299b8e92eec34"
+  },
+  "input_hashes": {
+    "Facebook_BFS_n50_s42": "5f688d55ae5b857cbc974e0f7c53cac2e93f9d61fb141d79b598b06adff6bb8f",
+    "Facebook_BFS_n100_s42": "4d707b80e077b95409823b3781586fdea542ba1930f75aaad8c6a1844ab6e00f",
+    "Facebook_DFS_n50_s42": "88286af64392353a6ec572ee762bbcfffb390d5ca919ab10c9e432dc4e7b2cce",
+    "Facebook_DFS_n100_s42": "7c6f6ce73724a0ef4c9b6c89f4853539c627d1fc91d5094ea0dff3b8285c29cb",
+    "Amazon_BFS_n50_s42": "d935e92adfe90b2a698656368f5142f275c982eaf37a331ac35a9050aa3e79ba",
+    "Amazon_BFS_n100_s42": "23a19d42d8ff1793bcb0b50d72f81b3c4c3d77bb7c50c2f4734628fae85f412c",
+    "Amazon_DFS_n50_s42": "8b9447cf0d006259a66d9c10268c76f2e2e4d3a6898bf94f56aea05bc8c43d6e",
+    "Amazon_DFS_n100_s42": "c2509ea81470c26404b25ffb7e2a61f751665f27359516d888893e97a087231d"
+  }
+}

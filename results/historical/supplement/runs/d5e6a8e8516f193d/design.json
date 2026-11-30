@@ -1,0 +1,101 @@
+{
+  "version": "supplement-1.0",
+  "date_kst": "2026-11-27",
+  "original_results_preserved": true,
+  "algorithm_seed": 42,
+  "stage3": {
+    "cases": [
+      [
+        "Facebook_BFS_n100_s42",
+        "GN_first2"
+      ],
+      [
+        "Facebook_BFS_n100_s42",
+        "GN_best8"
+      ],
+      [
+        "Facebook_DFS_n100_s42",
+        "GN_best8"
+      ],
+      [
+        "Amazon_BFS_n400_s42",
+        "GN_first2"
+      ]
+    ],
+    "timeouts_s": [
+      15,
+      30
+    ],
+    "selection": "Four predefined original 5s timeout jobs: Facebook BFS/DFS, first/best split, Amazon scaling. Not representative of all 15 GN timeouts."
+  },
+  "stage4": {
+    "datasets": [
+      "Facebook",
+      "Amazon"
+    ],
+    "samplers": [
+      "BFS",
+      "DFS"
+    ],
+    "nodes": 50,
+    "sample_seed": 42,
+    "edge_removal_rates": [
+      0,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "removal_seeds": [
+      101,
+      102,
+      103
+    ],
+    "algorithms": [
+      "Louvain",
+      "Louvain_merged2",
+      "GN_first2",
+      "GN_best8",
+      "Spectral2"
+    ],
+    "timeout_s": 5,
+    "zero_rate": "one unique baseline per case and algorithm; not three independent measurements",
+    "edges_removed": "floor(rate*m), sorted edges sampled without replacement; nested removals within seed",
+    "node_policy": "fixed original node set via JSON sidecar; no LCC reduction",
+    "disconnected": "GN unsupported_input; Spectral deterministic component binpack, rule recorded separately; Louvain retains nodes",
+    "undefined": "no-edge graphs unsupported; zero-volume conductance is null; merged2 with one natural group unsupported"
+  },
+  "stage5": {
+    "nodes": 100,
+    "sample_seed": 42,
+    "resolutions": [
+      0.5,
+      1.0,
+      1.5
+    ],
+    "algorithm_seeds": [
+      42,
+      43,
+      44
+    ],
+    "timeout_s": 5,
+    "algorithm": "Louvain",
+    "quality": "report standard Q at gamma=1 for cross-setting comparison; also own-resolution Q"
+  },
+  "stage6": {
+    "nodes": 100,
+    "sample_seed": 42,
+    "repeats": 3,
+    "algorithm_seed": 42,
+    "timeout_s": 5,
+    "algorithms": [
+      "Louvain",
+      "Louvain_merged2",
+      "GN_first2",
+      "GN_best8",
+      "Spectral2"
+    ],
+    "timing": "same graph/algorithm/seed/config, fresh spawn each run, one BLAS thread; detection includes postprocessing and excludes imports/load/metrics",
+    "order_seed": 20261127
+  },
+  "interpretation": "New Windows/Python environment; do not pool timing with original Colab results. Fixed representative inputs do not estimate population effects."
+}

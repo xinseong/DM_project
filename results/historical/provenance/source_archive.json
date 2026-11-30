@@ -1,0 +1,17 @@
+{
+  "source_archive": "DM_TeamProject_unified.zip",
+  "source_archive_sha256": "474451b09f8e26f44a8e8ead1f093b2b4120982ce8997f19ddc1ceb8e8889963",
+  "preserved_files": 815,
+  "original": {
+    "attempts": 344,
+    "ok": 328,
+    "timeout": 16
+  },
+  "supplement": {
+    "attempts": 304,
+    "ok": 268,
+    "timeout": 4,
+    "unsupported_input": 32
+  },
+  "status": "Historical evidence preserved; new execution uses unified notebook; reports excluded"
+}

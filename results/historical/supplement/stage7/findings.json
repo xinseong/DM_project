@@ -1,0 +1,66 @@
+{
+  "original_status": {
+    "ok": 328,
+    "timeout": 16
+  },
+  "original_common_coverage": [
+    {
+      "comparison": "natural",
+      "stratum": "ALL",
+      "attempted_inputs": 24,
+      "common_complete_inputs": 20
+    },
+    {
+      "comparison": "k2",
+      "stratum": "ALL",
+      "attempted_inputs": 24,
+      "common_complete_inputs": 23
+    }
+  ],
+  "supplement_status_by_phase": [
+    {
+      "phase": "stage3",
+      "status": "ok",
+      "jobs": 7
+    },
+    {
+      "phase": "stage3",
+      "status": "timeout",
+      "jobs": 1
+    },
+    {
+      "phase": "stage4",
+      "status": "ok",
+      "jobs": 168
+    },
+    {
+      "phase": "stage4",
+      "status": "unsupported_input",
+      "jobs": 32
+    },
+    {
+      "phase": "stage5",
+      "status": "ok",
+      "jobs": 36
+    },
+    {
+      "phase": "stage6",
+      "status": "ok",
+      "jobs": 57
+    },
+    {
+      "phase": "stage6",
+      "status": "timeout",
+      "jobs": 3
+    }
+  ],
+  "edge_removal_disconnected_jobs": 80,
+  "sparse_solver_scope": "Guard verified on synthetic 30/401-node paths. Supplemental experiments use dense solver at 50/100 nodes. Original sparse benchmark partitions have not been rerun with the guard.",
+  "unresolved": [
+    "Lecture-slide eligibility (at least 5 slides per algorithm) unverified; supplied project guidelines reviewed separately",
+    "Final 8-10 page submission PDF, IEEE references, team information and presentation incomplete",
+    "No Git repository or remote configured",
+    "Fresh Colab end-to-end reproduction not executed",
+    "Full Amazon Spectral remains original 60s timeout; not rerun"
+  ]
+}

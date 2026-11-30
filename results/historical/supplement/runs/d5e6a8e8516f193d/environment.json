@@ -1,0 +1,23 @@
+{
+  "python": "3.11.7 (tags/v3.11.7:fa7a6f2, Dec  4 2023, 19:24:49) [MSC v.1937 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "executable": "C:\\Users\\user\\Documents\\카카오톡 받은 파일\\DM_Teaproject_팀공유\\DM_Teaproject\\supplement\\.venv\\Scripts\\python.exe",
+  "packages": {
+    "networkx": "3.4.2",
+    "numpy": "2.2.6",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "psutil": "5.9.5",
+    "threadpoolctl": "3.8.0",
+    "matplotlib": "3.11.2"
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  }
+}

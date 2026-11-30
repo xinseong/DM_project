@@ -1,0 +1,141 @@
+"""Bounded, checkpointed supplementary experiments; never overwrites Stage 2."""
+import os
+for key in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS']:
+    os.environ[key]='1'
+from pathlib import Path
+import csv
+import hashlib
+import importlib.metadata as md
+import json
+import platform
+import random
+import sys
+from datetime import datetime,timezone
+import networkx as nx
+import benchmark_core_supplement as core
+from audit import BASE, ORIGINAL, digest, local_path, write_csv
+
+RESULTS=BASE/'results'
+DESIGN=dict(version='supplement-1.0',date_kst='2026-11-27',
+    original_results_preserved=True,algorithm_seed=42,
+    stage3=dict(cases=[['Facebook_BFS_n100_s42','GN_first2'],['Facebook_BFS_n100_s42','GN_best8'],
+                      ['Facebook_DFS_n100_s42','GN_best8'],['Amazon_BFS_n400_s42','GN_first2']],
+                timeouts_s=[15,30],selection='Four predefined original 5s timeout jobs: Facebook BFS/DFS, first/best split, Amazon scaling. Not representative of all 15 GN timeouts.'),
+    stage4=dict(datasets=['Facebook','Amazon'],samplers=['BFS','DFS'],nodes=50,sample_seed=42,
+                edge_removal_rates=[0,.05,.1,.2],removal_seeds=[101,102,103],algorithms=core.ALGORITHMS,timeout_s=5,
+                zero_rate='one unique baseline per case and algorithm; not three independent measurements',
+                edges_removed='floor(rate*m), sorted edges sampled without replacement; nested removals within seed',
+                node_policy='fixed original node set via JSON sidecar; no LCC reduction',
+                disconnected='GN unsupported_input; Spectral deterministic component binpack, rule recorded separately; Louvain retains nodes',
+                undefined='no-edge graphs unsupported; zero-volume conductance is null; merged2 with one natural group unsupported'),
+    stage5=dict(nodes=100,sample_seed=42,resolutions=[.5,1.,1.5],algorithm_seeds=[42,43,44],timeout_s=5,
+                algorithm='Louvain',quality='report standard Q at gamma=1 for cross-setting comparison; also own-resolution Q'),
+    stage6=dict(nodes=100,sample_seed=42,repeats=3,algorithm_seed=42,timeout_s=5,algorithms=core.ALGORITHMS,
+                timing='same graph/algorithm/seed/config, fresh spawn each run, one BLAS thread; detection includes postprocessing and excludes imports/load/metrics',
+                order_seed=20261127),
+    interpretation='New Windows/Python environment; do not pool timing with original Colab results. Fixed representative inputs do not estimate population effects.')
+
+def environment():
+    return dict(python=sys.version,platform=platform.platform(),processor=platform.processor(),
+                cpu_count=os.cpu_count(),executable=sys.executable,
+                packages={p:md.version(p) for p in ['networkx','numpy','scipy','pandas','scikit-learn','psutil','threadpoolctl','matplotlib']},
+                thread_limits={k:os.environ[k] for k in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS']})
+
+def main():
+    checks=list(csv.DictReader((RESULTS/'stage2/algorithm_checks.csv').open(encoding='utf-8-sig')))
+    if not checks or any(r['status']!='PASS' for r in checks): raise RuntimeError('Stage 2 must pass first')
+    audit=json.loads((RESULTS/'stage1/summary.json').read_text(encoding='utf-8'))
+    if audit['partitions']!={'PASS':328}: raise RuntimeError('Stage 1 must pass first')
+    env=environment()
+    code_hash=digest((BASE/'benchmark_core_supplement.py').read_bytes())
+    driver_hash=digest(Path(__file__).read_bytes())
+    fingerprint=digest(json.dumps(dict(design=DESIGN,env=env,core=code_hash,driver=driver_hash),sort_keys=True).encode())[:16]
+    run_dir=RESULTS/'runs'/fingerprint
+    run_dir.mkdir(parents=True,exist_ok=True)
+    (BASE/'design.json').write_text(json.dumps(DESIGN,ensure_ascii=False,indent=2),encoding='utf-8')
+    (run_dir/'design.json').write_text(json.dumps(DESIGN,ensure_ascii=False,indent=2),encoding='utf-8')
+    (run_dir/'environment.json').write_text(json.dumps(env,ensure_ascii=False,indent=2),encoding='utf-8')
+    (BASE/'requirements-supplement.txt').write_text('\n'.join(f'{p}=={v}' for p,v in env['packages'].items())+'\n',encoding='utf-8')
+    manifest=list(csv.DictReader((ORIGINAL/'results/stage2/input_manifest.csv').open()))
+    cases={r['case_id']:r for r in manifest}
+    logs=run_dir/'runs.jsonl'
+    runs=[json.loads(s) for s in logs.read_text(encoding='utf-8').splitlines()] if logs.exists() else []
+    done={r['job_id'] for r in runs}
+    def execute(phase,case_id,algorithm,timeout,*,path=None,algorithm_seed=42,resolution=1.,**extra):
+        case=cases[case_id]
+        path=Path(path) if path else local_path(case['graph_path'])
+        # Sidecar is necessary to preserve isolated nodes in edge-removal experiments.
+        sidecar=Path(str(path)+'.nodes.json')
+        identity=dict(phase=phase,case_id=case_id,algorithm=algorithm,algorithm_seed=algorithm_seed,
+                      timeout_s=timeout,resolution=resolution,edge_sha256=digest(path.read_bytes()),
+                      node_sha256=digest(sidecar.read_bytes()) if sidecar.exists() else '',**extra)
+        job_id=digest(json.dumps(identity,sort_keys=True).encode())[:24]
+        if job_id in done:return
+        outcome=core.bounded_run(path,algorithm,algorithm_seed,timeout,resolution=resolution)
+        row=dict(**identity,job_id=job_id,fingerprint=fingerprint,core_sha256=code_hash,driver_sha256=driver_hash,
+                 dataset=case['dataset'],sampler=case['sampler'],sample_seed=int(case['sample_seed']),
+                 input_nodes=int(case['nodes']),graph_path=path.relative_to(BASE).as_posix(),
+                 execution_index=len(runs),executed_utc=datetime.now(timezone.utc).isoformat())
+        if outcome['status']=='ok':
+            nodes=outcome.pop('nodes');labels=outcome.pop('labels')
+            if len(nodes)!=int(case['nodes']) or len(set(nodes))!=len(nodes): raise ValueError('Node loss in supplemental run')
+            p=run_dir/f'partition_{job_id}.json'
+            p.write_text(json.dumps(dict(nodes=nodes,labels=labels)),encoding='utf-8')
+            row['partition_path']=p.relative_to(BASE).as_posix()
+            row.update(outcome.pop('metrics'))
+            if phase=='stage5':
+                graph=nx.read_edgelist(path,nodetype=int,data=False)
+                groups={}
+                for n,l in zip(nodes,labels):groups.setdefault(l,set()).add(n)
+                row['modularity_at_detection_resolution']=nx.community.modularity(graph,list(groups.values()),resolution=resolution)
+        row.update(outcome)
+        # No non-standard NaN literals in the raw checkpoint.
+        with logs.open('a',encoding='utf-8') as f:f.write(json.dumps(row,allow_nan=False)+'\n')
+        runs.append(row);done.add(job_id)
+        if len(runs)%10==0 or row['status'] not in ['ok','unsupported_input']:
+            print(f"{phase}: {len(runs)} jobs; {case_id} {algorithm}: {row['status']}",flush=True)
+    def save(phase):
+        selected=[r for r in runs if r['phase']==phase]
+        write_csv(RESULTS/phase/'runs.csv',selected)
+        from collections import Counter
+        print(phase+' complete: '+str(dict(Counter(r['status'] for r in selected))),flush=True)
+    for case_id,alg in DESIGN['stage3']['cases']:
+        for timeout in DESIGN['stage3']['timeouts_s']:
+            execute('stage3',case_id,alg,timeout)
+    save('stage3')
+    for dataset in ['Facebook','Amazon']:
+        for sampler in ['BFS','DFS']:
+            case_id=f'{dataset}_{sampler}_n50_s42'
+            graph=nx.read_edgelist(local_path(cases[case_id]['graph_path']),nodetype=int,data=False)
+            edges=sorted((min(u,v),max(u,v)) for u,v in graph.edges())
+            for seed in [101,102,103]:
+                ordering=list(edges);random.Random(seed).shuffle(ordering)
+                for rate in [0,.05,.1,.2]:
+                    if rate==0 and seed!=101:continue
+                    removed=int(rate*len(edges))
+                    perturbed=graph.copy();perturbed.remove_edges_from(ordering[:removed])
+                    path=BASE/'data'/f'{case_id}_remove{rate}_s{seed}.edges'
+                    path.parent.mkdir(exist_ok=True)
+                    nx.write_edgelist(perturbed,path,data=False)
+                    Path(str(path)+'.nodes.json').write_text(json.dumps(sorted(graph)),encoding='utf-8')
+                    for alg in core.ALGORITHMS:
+                        execute('stage4',case_id,alg,5,path=path,removal_rate=rate,removal_seed=seed,
+                                removed_edges=removed,input_edges=len(edges)-removed,actual_removal_fraction=removed/len(edges),
+                                components=nx.number_connected_components(perturbed),isolates=nx.number_of_isolates(perturbed))
+    save('stage4')
+    for dataset in ['Facebook','Amazon']:
+        for sampler in ['BFS','DFS']:
+            case_id=f'{dataset}_{sampler}_n100_s42'
+            for resolution in [.5,1.,1.5]:
+                for seed in [42,43,44]:execute('stage5',case_id,'Louvain',5,algorithm_seed=seed,resolution=resolution)
+    save('stage5')
+    jobs=[(f'{dataset}_{sampler}_n100_s42',alg,repeat) for dataset in ['Facebook','Amazon']
+          for sampler in ['BFS','DFS'] for alg in core.ALGORITHMS for repeat in range(1,4)]
+    random.Random(DESIGN['stage6']['order_seed']).shuffle(jobs)
+    for case_id,alg,repeat in jobs:execute('stage6',case_id,alg,5,timing_repeat=repeat)
+    save('stage6')
+    write_csv(RESULTS/'all_supplement_runs.csv',runs)
+    (RESULTS/'latest_run.json').write_text(json.dumps(dict(fingerprint=fingerprint,run_dir=run_dir.relative_to(BASE).as_posix(),jobs=len(runs)),indent=2),encoding='utf-8')
+    print(f'COMPLETE: {len(runs)} new jobs; {fingerprint}',flush=True)
+
+if __name__=='__main__':main()

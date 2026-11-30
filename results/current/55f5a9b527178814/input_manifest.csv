@@ -1,0 +1,9 @@
+case_id,dataset,sampler,sample_seed,graph_path,edge_sha256,nodes,edges,density,components,isolates,mean_degree,self_loops
+Facebook_BFS_n50_s42,Facebook,BFS,42,data/samples/Facebook_BFS_n50_s42.edges,5f688d55ae5b857cbc974e0f7c53cac2e93f9d61fb141d79b598b06adff6bb8f,50,974,0.7951020408163265,1,0,38.96,0
+Facebook_BFS_n100_s42,Facebook,BFS,42,data/samples/Facebook_BFS_n100_s42.edges,4d707b80e077b95409823b3781586fdea542ba1930f75aaad8c6a1844ab6e00f,100,3848,0.7773737373737374,1,0,76.96,0
+Facebook_DFS_n50_s42,Facebook,DFS,42,data/samples/Facebook_DFS_n50_s42.edges,88286af64392353a6ec572ee762bbcfffb390d5ca919ab10c9e432dc4e7b2cce,50,493,0.40244897959183673,1,0,19.72,0
+Facebook_DFS_n100_s42,Facebook,DFS,42,data/samples/Facebook_DFS_n100_s42.edges,7c6f6ce73724a0ef4c9b6c89f4853539c627d1fc91d5094ea0dff3b8285c29cb,100,1517,0.30646464646464644,1,0,30.34,0
+Amazon_BFS_n50_s42,Amazon,BFS,42,data/samples/Amazon_BFS_n50_s42.edges,d935e92adfe90b2a698656368f5142f275c982eaf37a331ac35a9050aa3e79ba,50,106,0.08653061224489796,1,0,4.24,0
+Amazon_BFS_n100_s42,Amazon,BFS,42,data/samples/Amazon_BFS_n100_s42.edges,23a19d42d8ff1793bcb0b50d72f81b3c4c3d77bb7c50c2f4734628fae85f412c,100,197,0.0397979797979798,1,0,3.94,0
+Amazon_DFS_n50_s42,Amazon,DFS,42,data/samples/Amazon_DFS_n50_s42.edges,8b9447cf0d006259a66d9c10268c76f2e2e4d3a6898bf94f56aea05bc8c43d6e,50,78,0.0636734693877551,1,0,3.12,0
+Amazon_DFS_n100_s42,Amazon,DFS,42,data/samples/Amazon_DFS_n100_s42.edges,c2509ea81470c26404b25ffb7e2a61f751665f27359516d888893e97a087231d,100,160,0.03232323232323232,1,0,3.2,0

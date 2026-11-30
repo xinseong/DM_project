@@ -1,0 +1,17 @@
+{
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "logical_cpu_count": 2,
+  "versions": {
+    "networkx": "3.4.2",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
+    "scikit-learn": "1.6.1",
+    "psutil": "5.9.5",
+    "threadpoolctl": "3.7.0"
+  },
+  "utc_timestamp": "2026-11-23T02:59:38.743246+00:00"
+}

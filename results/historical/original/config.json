@@ -1,0 +1,29 @@
+{
+  "project": "DM_teamproject",
+  "phase": "Task 01-03",
+  "sample_seeds": [
+    42,
+    43,
+    44
+  ],
+  "sample_sizes": [
+    50,
+    100,
+    200,
+    400,
+    800,
+    1600,
+    3200
+  ],
+  "initial_validation_sizes": [
+    50,
+    100
+  ],
+  "edge_removal_rates": [
+    0,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "sampler": "randomized BFS prefix; induced subgraph of LCC; sorted node/neighbor IDs"
+}

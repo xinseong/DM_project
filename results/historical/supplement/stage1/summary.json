@@ -1,0 +1,28 @@
+{
+  "runs": 344,
+  "statuses": {
+    "ok": 328,
+    "timeout": 16
+  },
+  "inputs": {
+    "PASS": 86
+  },
+  "partitions": {
+    "PASS": 328
+  },
+  "checks": {
+    "PASS": 372
+  },
+  "sources": [
+    {
+      "dataset": "Facebook",
+      "status": "downloaded_and_verified",
+      "sha256": "125e84db872eeba443d270c70315c256b0af43a502fcfe51f50621166ad035d7"
+    },
+    {
+      "dataset": "Amazon",
+      "status": "downloaded_and_verified",
+      "sha256": "bb4b9fcf549c9174049e885e9a0a4057c9724846e7297c4a1ea299b8e92eec34"
+    }
+  ]
+}

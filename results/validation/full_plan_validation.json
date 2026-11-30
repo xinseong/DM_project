@@ -1,0 +1,17 @@
+{
+  "full_main_jobs": 344,
+  "full_supplement_jobs": 304,
+  "main_phases": {
+    "small_common": 120,
+    "algorithm_seed": 72,
+    "scale": 144,
+    "full": 8
+  },
+  "supplement_phases": {
+    "timeout_extension": 8,
+    "edge_removal": 200,
+    "resolution": 36,
+    "timing": 60
+  },
+  "scope": "Full job planning using mock graphs only; no full measurements executed"
+}

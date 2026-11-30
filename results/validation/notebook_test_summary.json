@@ -1,0 +1,75 @@
+{
+  "profile": "quick",
+  "notebook_sha256": "222dfbcb74bde6c46b8e42c60b3c8c08742ad85f52257265ad2c86bfcc35f050",
+  "checks": 54,
+  "algorithm_checks": {
+    "PASS": 54
+  },
+  "jobs": 182,
+  "statuses": {
+    "ok": 170,
+    "timeout": 2,
+    "unsupported_input": 10
+  },
+  "result_validation": 182,
+  "durations": [
+    {
+      "cell": 3,
+      "seconds": 1.7291850419715047
+    },
+    {
+      "cell": 5,
+      "seconds": 0.003126292023807764
+    },
+    {
+      "cell": 7,
+      "seconds": 7.153846957953647
+    },
+    {
+      "cell": 9,
+      "seconds": 0.1554310831706971
+    },
+    {
+      "cell": 11,
+      "seconds": 1.292640875093639
+    },
+    {
+      "cell": 13,
+      "seconds": 0.00475529208779335
+    },
+    {
+      "cell": 15,
+      "seconds": 28.94804766611196
+    },
+    {
+      "cell": 17,
+      "seconds": 84.19633283303119
+    },
+    {
+      "cell": 19,
+      "seconds": 0.13415779103524983
+    },
+    {
+      "cell": 21,
+      "seconds": 2.3292327921371907
+    },
+    {
+      "cell": 23,
+      "seconds": 0.2619569581001997
+    },
+    {
+      "cell": 27,
+      "seconds": 0.05500916694290936
+    }
+  ],
+  "note": "Local Python execution of every code cell except pip installation, quick profile; fresh Colab not executed",
+  "fingerprint": "55f5a9b527178814",
+  "distributed_profile": "full",
+  "tested_profile": "quick",
+  "input_source": "Cached original SNAP gzip files, SHA256 and graph sizes checked",
+  "installation": "pip installation cell skipped in local execution; existing libraries and isolated NetworkX 3.4.2 used",
+  "execution": "Python execution of notebook code cells; fresh Colab/Jupyter full execution not established",
+  "tested_notebook_sha256": "222dfbcb74bde6c46b8e42c60b3c8c08742ad85f52257265ad2c86bfcc35f050",
+  "distributed_notebook_sha256": "9f3b03a21628bdca264b91c47c214b5086b254ef706110ae4b057c43e4bc1363",
+  "documentation_update": "AI disclosure moved to a separate document; all tested code cells unchanged."
+}

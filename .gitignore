@@ -1,0 +1,12 @@
+# Generated worker, downloaded graphs, local environments
+.runtime/
+data/
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.env
+.env.*
+DM_results_*.zip
+# Keep results/current, historical evidence, and figures for submission review.

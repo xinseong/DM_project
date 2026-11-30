@@ -1,0 +1,5 @@
+﻿nodes,method,rule,eigenvalues,zero_eigenpair_present,ari_vs_dense,scope
+30,original,original_SM,"[0.005862042845640354, 0.023379444289913433]",False,-0.03554991271226789,synthetic path; original production branch uses sparse only above 400 nodes
+30,guarded,sparse_shift_invert_retry,"[-8.145937029568288e-17, 0.005862042845640408]",True,1.0,synthetic path; original production branch uses sparse only above 400 nodes
+401,original,original_SM,"[3.0842355210342064e-05, 0.00012336751833941866]",False,-0.0024998753109607822,synthetic path; original production branch uses sparse only above 400 nodes
+401,guarded,sparse_shift_invert_retry,"[-8.083193064000425e-17, 3.084235521020667e-05]",True,1.0,synthetic path; original production branch uses sparse only above 400 nodes

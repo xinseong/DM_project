@@ -1,0 +1,201 @@
+"""DM_teamproject: bounded community benchmarks. Imported by Colab spawn workers."""
+import os
+for _name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):
+    os.environ[_name] = '1'
+import json, time, traceback, multiprocessing as mp
+from pathlib import Path
+import networkx as nx
+import numpy as np
+import psutil
+from scipy.linalg import eigh
+from scipy.sparse.linalg import eigsh
+from threadpoolctl import threadpool_limits
+
+class UnsupportedInput(ValueError):
+    pass
+
+ALGORITHMS = ['Louvain', 'Louvain_merged2', 'GN_first2', 'GN_best8', 'Spectral2']
+
+def partition_labels(graph, groups):
+    nodes = sorted(graph)
+    mapping = {}
+    for label, group in enumerate(groups):
+        if not group:
+            raise ValueError('Empty community')
+        for node in group:
+            if node in mapping:
+                raise ValueError('Node appears in multiple communities')
+            mapping[node] = label
+    if set(mapping) != set(nodes):
+        raise ValueError('Partition does not cover the exact input node set')
+    return nodes, [mapping[v] for v in nodes]
+
+def metrics(graph, groups):
+    partition_labels(graph, groups)
+    degree = dict(graph.degree())
+    volume = sum(degree.values())
+    mapping = {u:i for i,c in enumerate(groups) for u in c}
+    vols = [sum(degree[u] for u in c) for c in groups]
+    cuts = [0] * len(groups)
+    for u,v in graph.edges():
+        a,b = mapping[u],mapping[v]
+        if a != b:
+            cuts[a] += 1; cuts[b] += 1
+    valid = [(cut/min(vol,volume-vol),vol) for cut,vol in zip(cuts,vols)
+             if min(vol,volume-vol) > 0]
+    return dict(modularity=float(nx.community.modularity(graph,groups)) if volume else None,
+                conductance_mean=float(np.mean([x for x,v in valid])) if valid else None,
+                conductance_volume_weighted=float(np.average([x for x,v in valid], weights=[v for x,v in valid])) if valid else None,
+                conductance_valid_groups=len(valid), communities=len(groups),
+                min_size=min(map(len,groups)), max_size=max(map(len,groups)),
+                sizes=sorted(map(len,groups)))
+
+def merge_to_two(graph, groups):
+    # Agglomerate communities using maximum modularity gain (minimum loss), no k=2 claim for standard Louvain.
+    groups = [set(c) for c in groups]
+    while len(groups) > 2:
+        volume = dict(graph.degree())
+        m = graph.number_of_edges()
+        vols = [sum(volume[u] for u in c) for c in groups]
+        label = {u:i for i,c in enumerate(groups) for u in c}
+        between = {}
+        for u,v in graph.edges():
+            a,b = sorted((label[u],label[v]))
+            if a != b: between[a,b] = between.get((a,b),0)+1
+        candidates = [(between.get((a,b),0)/m - vols[a]*vols[b]/(2*m*m), -a, -b)
+                      for a in range(len(groups)) for b in range(a+1,len(groups))]
+        _,a,b = max(candidates); a,b = -a,-b
+        groups[a].update(groups[b]); groups.pop(b)
+    if len(groups) != 2:
+        raise UnsupportedInput('Louvain found one group; merging cannot produce k=2. Do not fabricate a split.')
+    return groups
+
+def sparse_fiedler_eigenpairs(lap, seed):
+    """Verify the null eigenpair; ARPACK SM can omit it despite small residuals."""
+    rng=np.random.default_rng(seed)
+    initial=rng.normal(size=lap.shape[0])
+    values,vectors=eigsh(lap,k=2,which='SM',v0=initial,tol=1e-6,maxiter=10000)
+    order=np.argsort(values); values=values[order]; vectors=vectors[:,order]
+    rule='sparse_sm_verified'
+    residual=max(np.linalg.norm(lap@vectors[:,i]-values[i]*vectors[:,i]) for i in range(2))
+    if abs(values[0])>1e-8 or residual>1e-5:
+        # A negative shift avoids a singular factorization at the exact zero eigenvalue.
+        values,vectors=eigsh(lap,k=2,sigma=-1e-6,which='LM',v0=initial,tol=1e-8,maxiter=10000)
+        order=np.argsort(values); values=values[order]; vectors=vectors[:,order]
+        rule='sparse_shift_invert_retry'
+    residual=max(np.linalg.norm(lap@vectors[:,i]-values[i]*vectors[:,i]) for i in range(2))
+    if abs(values[0])>1e-8 or residual>1e-5:
+        raise ValueError('Sparse eigenpair verification failed')
+    return values,vectors,rule
+
+def spectral_two(graph, seed):
+    if len(graph) < 2: raise ValueError('Need at least two nodes')
+    if not nx.is_connected(graph):
+        # Preserve all nodes; define disconnected handling explicitly, independent of unstable nullspace vectors.
+        components = sorted(nx.connected_components(graph), key=lambda c:(-len(c),min(c)))
+        bins=[set(),set()]
+        for c in components:
+            bins[0 if len(bins[0]) <= len(bins[1]) else 1].update(c)
+        return bins, 'disconnected_component_binpack'
+    nodes=sorted(graph)
+    lap = nx.normalized_laplacian_matrix(graph, nodelist=nodes).astype(float)
+    if len(nodes) <= 400:
+        values,vectors=eigh(lap.toarray(), subset_by_index=[0,1])
+        solver_rule='dense'
+    else:
+        values,vectors,solver_rule=sparse_fiedler_eigenpairs(lap,seed)
+    vector=vectors[:,np.argsort(values)[1]]
+    # Sign is arbitrary; orient by largest absolute coordinate, then sign cut at zero.
+    if vector[np.argmax(np.abs(vector))] < 0: vector=-vector
+    mask=vector > 0
+    if mask.all() or (~mask).all(): raise ValueError('Degenerate Fiedler sign cut')
+    return [set(np.array(nodes)[mask].tolist()),set(np.array(nodes)[~mask].tolist())], 'normalized_fiedler_sign_'+solver_rule
+
+def detect(graph, algorithm, seed, resolution=1.0):
+    if graph.number_of_edges() == 0:
+        raise UnsupportedInput("No edges; quality metrics and Louvain undefined")
+    if algorithm in ('Louvain','Louvain_merged2'):
+        groups = nx.community.louvain_communities(graph, weight=None, resolution=resolution, threshold=1e-7, seed=seed)
+        return (merge_to_two(graph,groups), 'louvain_then_modularity_merge') if algorithm.endswith('merged2') else (groups,'natural')
+    if algorithm.startswith('GN_'):
+        if not nx.is_connected(graph): raise UnsupportedInput('GN benchmark requires connected input; nodes preserved, no component dropped')
+        hierarchy = nx.community.girvan_newman(graph)
+        if algorithm=='GN_first2': return list(next(hierarchy)), 'first_split'
+        best, best_q = None, -float('inf')
+        for groups in hierarchy:
+            if len(groups)>8: break
+            score=nx.community.modularity(graph,groups)
+            if score > best_q: best,best_q=groups,score
+            if len(groups)==8: break
+        return list(best), 'best_modularity_k2_to8'
+    if algorithm=='Spectral2': return spectral_two(graph,seed)
+    raise ValueError(algorithm)
+
+def _worker(graph_path, algorithm, seed, connection, resolution):
+    try:
+        with threadpool_limits(limits=1):
+            g=nx.read_edgelist(graph_path, nodetype=int, data=False)
+            node_path=Path(str(graph_path)+".nodes.json")
+            if node_path.exists(): g.add_nodes_from(json.loads(node_path.read_text()))
+            process=psutil.Process()
+            baseline=process.memory_info().rss
+            connection.send(dict(event='ready',baseline_rss_bytes=baseline))
+            if connection.recv() != 'go': return
+            started=time.perf_counter()
+            groups,rule=detect(g,algorithm,seed,resolution=resolution)
+            runtime=time.perf_counter()-started
+            connection.send(dict(event='detected',runtime_s=runtime,rule=rule))
+            result=metrics(g,groups)
+            nodes,labels=partition_labels(g,groups)
+            connection.send(dict(event='result',runtime_s=runtime,rule=rule,metrics=result,nodes=nodes,labels=labels))
+    except UnsupportedInput as exc:
+        connection.send(dict(event="unsupported",error=str(exc)))
+    except BaseException:
+        try: connection.send(dict(event='error',error=traceback.format_exc(limit=6)))
+        except (BrokenPipeError,EOFError): pass
+    finally: connection.close()
+
+def bounded_run(graph_path, algorithm, seed, timeout_s, startup_timeout_s=60, evaluation_timeout_s=60, resolution=1.0):
+    """spawn isolates memory. Detection timeout excludes imports/load/metrics. RSS sampled every 10 ms."""
+    ctx=mp.get_context('spawn')
+    parent, child=ctx.Pipe()
+    process=ctx.Process(target=_worker,args=(str(graph_path),algorithm,seed,child,resolution),daemon=True)
+    process.start(); child.close()
+    start=time.perf_counter(); phase='startup'; deadline=start+startup_timeout_s
+    peak=baseline=None; elapsed=None; result=None
+    try:
+        while True:
+            if parent.poll(.01):
+                try: message=parent.recv()
+                except EOFError: break
+                event=message['event']
+                if event=='ready':
+                    baseline=message['baseline_rss_bytes']; peak=baseline
+                    parent.send('go'); phase='detect'; detect_start=time.perf_counter(); deadline=detect_start+timeout_s
+                elif event=='detected':
+                    elapsed=message['runtime_s']; phase='evaluate'; deadline=time.perf_counter()+evaluation_timeout_s
+                elif event=='result': result=dict(status='ok',**message); break
+                elif event=='unsupported': result=dict(status='unsupported_input',error=message['error']); break
+                elif event=='error': result=dict(status='error',error=message['error']); break
+            if phase=='detect':
+                try: peak=max(peak or 0,psutil.Process(process.pid).memory_info().rss)
+                except psutil.Error: pass
+            if time.perf_counter()>=deadline:
+                result=dict(status='timeout' if phase=='detect' else phase+'_timeout',error=f'{phase} exceeded time limit')
+                break
+            if not process.is_alive() and not parent.poll(): break
+        if result is None: result=dict(status='error',error=f'Worker exited without result; code={process.exitcode}')
+    finally:
+        if process.is_alive(): process.terminate()
+        process.join(5)
+        if process.is_alive(): process.kill(); process.join()
+        parent.close()
+    result.pop('event',None)
+    result.update(timeout_s=timeout_s, resolution=resolution, wall_s=time.perf_counter()-start,
+                  baseline_rss_mib=baseline/2**20 if baseline else None,
+                  peak_rss_mib=peak/2**20 if peak else None,
+                  rss_growth_mib=max(0,peak-baseline)/2**20 if peak and baseline else None,
+                  memory_method='fresh spawn worker absolute RSS / 10ms polling during detection; baseline after graph load')
+    if result['status']!='ok':
+        result['runtime_s']=elapsed # detection time only if completed; timeout is censored, never imputed.
+    return result

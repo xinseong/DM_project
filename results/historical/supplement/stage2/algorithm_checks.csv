@@ -1,0 +1,34 @@
+﻿check,status,detail
+path_Louvain_metrics,PASS,natural
+path_Louvain_merged2_metrics,PASS,louvain_then_modularity_merge
+path_GN_first2_metrics,PASS,first_split
+path_GN_first_hierarchy,PASS,
+path_GN_best8_metrics,PASS,best_modularity_k2_to8
+path_GN_best8_candidates,PASS,7
+path_Spectral2_metrics,PASS,normalized_fiedler_sign_dense
+barbell_Louvain_metrics,PASS,natural
+barbell_Louvain_merged2_metrics,PASS,louvain_then_modularity_merge
+barbell_GN_first2_metrics,PASS,first_split
+barbell_GN_first_hierarchy,PASS,
+barbell_GN_best8_metrics,PASS,best_modularity_k2_to8
+barbell_GN_best8_candidates,PASS,7
+barbell_Spectral2_metrics,PASS,normalized_fiedler_sign_dense
+karate_Louvain_metrics,PASS,natural
+karate_Louvain_merged2_metrics,PASS,louvain_then_modularity_merge
+karate_GN_first2_metrics,PASS,first_split
+karate_GN_first_hierarchy,PASS,
+karate_GN_best8_metrics,PASS,best_modularity_k2_to8
+karate_GN_best8_candidates,PASS,7
+karate_Spectral2_metrics,PASS,normalized_fiedler_sign_dense
+hand_modularity_5_over_14,PASS,
+hand_conductance_1_over_7,PASS,
+merge_delta_matches_direct_modularity,PASS,1.1102230246251565e-16
+spectral_dense_sparse_n30,PASS,ARI=1.0; residual=1.3848222601491025e-15; lambda2=0.005862042845640324; gap=0.01751740144427282; solver=sparse_shift_invert_retry
+spectral_dense_sparse_n401,PASS,ARI=1.0; residual=8.016018142032051e-16; lambda2=3.08423552101804e-05; gap=9.252516312914721e-05; solver=sparse_shift_invert_retry
+reject_duplicate,PASS,
+reject_missing,PASS,
+reject_empty,PASS,
+one_group_conductance_undefined,PASS,
+spawn_preserves_isolates,PASS,disconnected_component_binpack
+disconnected_gn_explicit_status,PASS,"GN benchmark requires connected input; nodes preserved, no component dropped"
+forced_timeout_censored,PASS,timeout

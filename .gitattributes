@@ -1,0 +1,6 @@
+# Preserve historical evidence byte-for-byte on every platform.
+results/historical/** -text
+*.png binary
+*.md text eol=lf
+*.ipynb text eol=lf
+requirements.txt text eol=lf
