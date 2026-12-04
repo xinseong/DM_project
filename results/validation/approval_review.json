@@ -1,0 +1,17 @@
+{
+  "report_pages": 10,
+  "presentation_slides": 12,
+  "report_tables_matched": [
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+  ],
+  "presentation_values_checked": true,
+  "historical_files_unchanged": 815,
+  "notebook_code_unchanged": true,
+  "head_before_approval": "8367898bf422ed396b1cf02cc8155e9adeef0a8a",
+  "commit_created": false,
+  "push_performed": false
+}

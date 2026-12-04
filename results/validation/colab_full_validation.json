@@ -1,0 +1,60 @@
+{
+  "fingerprint": "90702941ea2bca0a",
+  "profile": "full",
+  "total": 648,
+  "main": {
+    "ok": 328,
+    "timeout": 16
+  },
+  "supplement": {
+    "unsupported_input": 32,
+    "ok": 258,
+    "timeout": 14
+  },
+  "algorithm_checks_passed": 54,
+  "result_checks_passed": 648,
+  "historical_inputs_matched": 344,
+  "quality_deltas": {
+    "Louvain": {
+      "pairs": 114,
+      "mean_abs_modularity_delta": 0.0,
+      "max_abs_modularity_delta": 0.0
+    },
+    "Spectral2": {
+      "pairs": 109,
+      "mean_abs_modularity_delta": 0.016923198434257384,
+      "max_abs_modularity_delta": 0.3929124309777784
+    },
+    "GN_first2": {
+      "pairs": 37,
+      "mean_abs_modularity_delta": 0.0,
+      "max_abs_modularity_delta": 0.0
+    },
+    "Louvain_merged2": {
+      "pairs": 48,
+      "mean_abs_modularity_delta": 0.0,
+      "max_abs_modularity_delta": 0.0
+    },
+    "GN_best8": {
+      "pairs": 19,
+      "mean_abs_modularity_delta": 0.0,
+      "max_abs_modularity_delta": 0.0
+    }
+  },
+  "environment": {
+    "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "logical_cpu_count": 2,
+    "packages": {
+      "networkx": "3.4.2",
+      "numpy": "2.4.6",
+      "scipy": "1.16.3",
+      "pandas": "2.2.3",
+      "matplotlib": "3.10.0",
+      "scikit-learn": "1.6.1",
+      "psutil": "5.9.5",
+      "threadpoolctl": "3.8.0"
+    }
+  }
+}

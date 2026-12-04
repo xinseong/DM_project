@@ -105,6 +105,31 @@ The 0% removal baseline is measured once per case and method, not once per remov
 
 Resolution comparisons use standard modularity at gamma = 1; modularity evaluated at the detection resolution is stored separately. The selected GN timeout extensions are not a universal equal-limit comparison of all methods.
 
+## Submission results: Colab full execution on 4 December 2026
+
+A fresh Colab CPU runtime executed all installation and benchmark cells with `PROFILE = 'full'`. Run fingerprint: `90702941ea2bca0a`.
+
+| Run set | Attempted | Completed | Timeout | Unsupported |
+|---|---:|---:|---:|---:|
+| Main | 344 | 328 | 16 | 0 |
+| Supplementary | 304 | 258 | 14 | 32 |
+| Total | 648 | 586 | 30 | 32 |
+
+All 54 algorithm checks and 648 result checks passed. Results and partitions are in `results/current/90702941ea2bca0a/`; figures are in `figures/90702941ea2bca0a/`. `results/validation/colab_full_validation.json` records the independent post-download review. The notebook retains execution outputs.
+
+All 344 main-experiment input hashes match the historical inputs. Louvain and GN modularity values match on jointly completed runs. Spectral modularity differs in 17 scaling cases after the numerical changes; see `results/validation/colab_historical_quality_changes.csv`. These new values do not retroactively validate the historical spectral solver. The common-completion sets also differ because of timeouts, so aggregate means from different run sets must not be treated as identical. Historical results remain unchanged. Full Amazon Spectral again exceeded its 60-second limit.
+
+Report tables and figures use this fresh execution. The presentation keeps its original 12-slide structure and uses the same run. Report comparisons separate datasets and include 50/100-node inputs. The presentation quality table uses eight common 100-node inputs (six Amazon and two Facebook). These are explicitly different aggregations of the same run.
+
+| Presentation result | Fresh value |
+|---|---:|
+| GN_best8 mean detection time on the eight displayed inputs | 0.9027 s |
+| Louvain mean ARI at 20% edge removal | 0.5420 |
+| Full Amazon mean Louvain modularity | 0.9260 |
+| Full Amazon mean Louvain agreement across seeds | 0.6207 ARI |
+
+`results/validation/submission_summary.json` records report-table aggregates and baseline improvements. Updated report figures are `figures/90702941ea2bca0a/report_figure1.png` through `report_figure4.png`. Historical results below serve as revalidation evidence only.
+
 ## Historical evidence and new results
 
 | Historical run set | Attempted | Completed | Timeout | Unsupported |
@@ -126,18 +151,28 @@ Do not pool runtimes across the historical Windows and Colab environments or new
 - The notebook checks small graphs, hand-calculated metrics, dense/sparse eigenpairs, isolated-node preservation, and actual process timeouts before running experiments.
 - The final validation cell independently recalculates input hashes, node coverage, modularity, and conductance for new results.
 - The distributed version passed **54 algorithm checks** and a local **182-job quick execution** with 170 completed, 2 timed out, and 10 unsupported cases. All 182 saved outcomes passed result validation.
-- These local checks used cached, checksum-verified SNAP data and existing libraries; the installation cell was skipped. They do not establish a fresh Colab full-profile execution.
+- These earlier local checks used cached, checksum-verified SNAP data and existing libraries with the installation cell skipped. The separate fresh Colab full execution above includes installation.
 - `results/validation/notebook_test_summary.json` records the verification scope. `full_plan_validation.json` checks the full job counts using mock graphs, not full measurements.
 
 The quick results and figures are included in their fingerprint directories. Each run records `environment.json`, `identity.json`, and `protocol.json`.
 
 Checkpoints are reused for the same fingerprint. To resume after a Colab VM is deleted, restore both the result checkpoint and required inputs. Export the results ZIP before the runtime is removed.
 
-Historical sparse runs have not all been rerun with the revised solver. Full Amazon Spectral may time out. GN's limits, successful-case filtering, sampling bias, and the absence of external-label evaluation restrict the conclusions. `GN_best8` selects by modularity, so performance on that same metric is not independent validation.
+All 36 historical sparse sample cases were rerun with the revised solver. Full Amazon Spectral exceeded its 60-second limit. GN's limits, successful-case filtering, sampling bias, and the absence of external-label evaluation restrict the conclusions. `GN_best8` selects by modularity, so performance on that same metric is not independent validation.
 
 ## Team and submission information
 
-The team must provide its actual team number, names, student IDs, contributions, repository URL, and full submission commit hash. Confirm the course requirement of at least five lecture slides for each eligible algorithm. The report and presentation are prepared and submitted separately.
+**Team G12**
+
+| Member | Student ID | Contribution |
+|---|---|---|
+| 윤민성 | 202322561 | Project implementation and report writing |
+| 천지민 | 202127208 | Project implementation and presentation |
+| 송다온 | 202127315 | Report writing and presentation slide preparation |
+
+The three eligible course algorithms are Girvan–Newman (DM_12, pp. 25–32), Louvain (pp. 43–49), and Spectral Partitioning (pp. 56–67). Each is covered in at least five slides. Reports and presentation files are maintained separately. The final report must identify the full submission commit after all changes are committed.
+
+Detailed AI-use disclosure is provided separately in [AI_USE.md](AI_USE.md) (Korean).
 
 ## References and implementation sources
 
