@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "original_cells_preserved": 28,
+  "original_algorithm_code_changed": false,
+  "csv_sha256_checks": 4,
+  "report_figures": 4,
+  "zip_entries": 9,
+  "isolated_submission_mode": true,
+  "original_directory_variables_preserved": true,
+  "current_mode_requires_experiment": true,
+  "colab_execution_pending": false,
+  "commit_created": false,
+  "colab_verified": true,
+  "colab_execution_counts": [
+    4,
+    5,
+    6
+  ],
+  "colab_plot_save_messages": 4,
+  "colab_zip_creation_verified": true,
+  "user_edits_preserved": [
+    "Removed introductory comment from report plot cell",
+    "Removed introductory comment from report ZIP cell"
+  ],
+  "local_code_cells_matched_to_current_colab": 16,
+  "notebook_sha256": "087f972e129a708024b21c58b53eea0b1120401019c65389e2e2b6b5f0d74ae4"
+}

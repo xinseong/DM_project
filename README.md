@@ -130,6 +130,14 @@ Report tables and figures use this fresh execution. The presentation keeps its o
 
 `results/validation/submission_summary.json` records report-table aggregates and baseline improvements. Updated report figures are `figures/90702941ea2bca0a/report_figure1.png` through `report_figure4.png`. Historical results below serve as revalidation evidence only.
 
+## Reproduce the four report figures
+
+For the submitted report, open notebook section **15: Report figure reproduction** and run its three code cells in order. This section works after a Colab runtime reset without rerunning sections 1–14.
+
+The default `REPORT_SOURCE = 'submission'` retrieves four CSV files from the immutable experiment snapshot at commit `46ae8f88c60860f08ad2dc2b9e30d0a94d63cfbd` and verifies their SHA256 hashes. It plots saved measurements from run `90702941ea2bca0a`; it does not execute the algorithms again. Colab output is stored separately under `/content/TeamG12_report_reproduction/`, with `report_figure1.png` through `report_figure4.png` and a provenance JSON. The last cell packages these figures and source CSVs into a ZIP; set `DOWNLOAD_REPORT_FIGURES = True` to download it.
+
+After a new experiment, use `REPORT_SOURCE = 'current'` to plot its own CSVs. This requires the earlier experiment and aggregation cells to have run. The report helper does not overwrite `RUN_DIR` or `FIG_DIR`. Quick runs omit report figure 3 because they have no scaling experiments. Fonts and plotting-library versions may affect image appearance; the CSVs define the measurements.
+
 ## Historical evidence and new results
 
 | Historical run set | Attempted | Completed | Timeout | Unsupported |

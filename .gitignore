@@ -10,3 +10,7 @@ __pycache__/
 .env.*
 DM_results_*.zip
 # Keep results/current, historical evidence, and figures for submission review.
+
+# Local report-figure reproduction cache
+.report_reproduction/
+TeamG12_Report_Figures_*.zip
